@@ -1,6 +1,11 @@
 <div align="center">
 
-# 🎵 ClassiPod
+# 🎵 ClassiPod ALAC
+
+This is a fork of [Classipod](https://github.com/adeeteya/Classipod) that adds
+Android ALAC `.m4a` playback. The Android app name is **ClassiPod ALAC** and the
+package name is `com.labalal.classipodalac`, so it can be installed next to the
+original app.
 
 ![Classipod App Screenshots](screenshots/combined.jpg)
 

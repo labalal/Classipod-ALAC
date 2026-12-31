@@ -44,7 +44,7 @@ final appStartupControllerProvider = FutureProvider<void>((ref) async {
       windows: Platform.isWindows,
       android: Platform.isAndroid,
     );
-    JustAudioMediaKit.title = 'ClassiPod';
+    JustAudioMediaKit.title = 'ClassiPod ALAC';
   }
   await initializeMediaSession(ref.read(libraryAudioHandlerProvider));
   unawaited(ref.read(clickSoundServiceProvider).preload());
