@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:isolate';
 
+import 'package:classipod/core/repositories/library/external_artwork.dart';
 import 'package:crypto/crypto.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_taglib/flutter_taglib.dart';
@@ -55,6 +56,19 @@ class MetadataWorker {
     }
   }
 
+  /// Writes [bytes] into the artwork cache under their SHA-256
+  /// name (atomic tmp + rename) and returns the stored path.
+  static Future<String> _storeArtwork(List<int> bytes, String directory) async {
+    final target = File('$directory/${sha256.convert(bytes)}');
+    await target.parent.create(recursive: true);
+    if (!await target.exists() || await target.length() == 0) {
+      final temporary = File('${target.path}.tmp');
+      await temporary.writeAsBytes(bytes, flush: true);
+      await temporary.rename(target.path);
+    }
+    return target.path;
+  }
+
   static Future<void> _run((SendPort, RootIsolateToken?) init) async {
     if (Platform.isAndroid) {
       BackgroundIsolateBinaryMessenger.ensureInitialized(init.$2!);
@@ -81,20 +95,29 @@ class MetadataWorker {
           'bitrate': file.bitrate,
           'hasCover': file.hasCover,
         };
-        if (directory != null && result['hasCover'] == true) {
+        if (directory != null && result['artworkPath'] == null) {
           try {
-            final bytes = file.coverData;
+            List<int>? bytes;
+            if (result['hasCover'] == true) {
+              bytes = file.coverData;
+            }
             if (bytes == null || bytes.isEmpty) {
-              throw StateError('Embedded artwork is unreadable');
+              // No usable embedded cover: fall back to sidecar
+              // artwork (cover.jpg, folder.png, ...) next to the
+              // audio file, when the user has placed one there.
+              final external = await findExternalArtwork(File(path));
+              if (external != null) {
+                bytes = await external.readAsBytes();
+                result['hasCover'] = true;
+              }
             }
-            final target = File('$directory/${sha256.convert(bytes)}');
-            await target.parent.create(recursive: true);
-            if (!await target.exists() || await target.length() == 0) {
-              final temporary = File('${target.path}.tmp');
-              await temporary.writeAsBytes(bytes, flush: true);
-              await temporary.rename(target.path);
+            if (bytes == null || bytes.isEmpty) {
+              if (result['hasCover'] == true) {
+                throw StateError('Embedded artwork is unreadable');
+              }
+            } else {
+              result['artworkPath'] = await _storeArtwork(bytes, directory);
             }
-            result['artworkPath'] = target.path;
           } catch (error) {
             result['artworkError'] = error.toString();
           }
