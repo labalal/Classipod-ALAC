@@ -6,6 +6,7 @@ import 'package:classipod/core/providers/device_directory_provider.dart';
 import 'package:classipod/core/providers/shared_preferences_with_cache_provider.dart';
 import 'package:classipod/core/services/audio_player_service.dart';
 import 'package:classipod/core/services/click_sound_service.dart';
+import 'package:classipod/core/services/playback/media_kit_backend.dart';
 import 'package:classipod/core/services/playback/playback_bootstrap.dart';
 import 'package:classipod/features/music/playlist/models/playlist_model.dart';
 import 'package:classipod/features/settings/controller/settings_preferences_controller.dart';
@@ -34,15 +35,17 @@ final appStartupControllerProvider = FutureProvider<void>((ref) async {
   await Hive.openBox<ExcludeDirectoryModel>(
     Constants.excludedDirectoriesBoxName,
   );
-  if (!kIsWeb &&
-      (Platform.isWindows || Platform.isLinux || Platform.isAndroid)) {
-    // Android Media3 has no built-in ALAC decoder. media_kit uses libmpv
-    // (FFmpeg) on Android so ALAC .m4a files play. Other platforms keep
-    // their existing backends.
+  // Android Media3 has no built-in ALAC decoder, so Android routes
+  // through media_kit (libmpv/FFmpeg); see media_kit_backend.dart.
+  final mediaKitBackend = mediaKitBackendForPlatform(
+    platform: defaultTargetPlatform,
+    isWeb: kIsWeb,
+  );
+  if (mediaKitBackend.isEnabled) {
     JustAudioMediaKit.ensureInitialized(
-      linux: Platform.isLinux,
-      windows: Platform.isWindows,
-      android: Platform.isAndroid,
+      android: mediaKitBackend.android,
+      linux: mediaKitBackend.linux,
+      windows: mediaKitBackend.windows,
     );
     JustAudioMediaKit.title = 'ClassiPod ALAC';
   }

@@ -1,10 +1,22 @@
 # Changelog
 
+## 2.3.0-alac-preview.1
+
+Fork preview release (`alac` branch, tag `alac-v2.3.0-preview.1`) on top
+of upstream 2.2.0. Not an upstream release.
+
+- Android: play Apple Lossless (ALAC) `.m4a` files via media_kit
+  (libmpv/FFmpeg) — Android Media3 has no ALAC decoder.
+- Android fork branding: app name "ClassiPod ALAC", package
+  `com.labalal.classipodalac` (installs next to upstream ClassiPod).
+- Extract media_kit backend selection into a pure, unit-tested helper
+  (`mediaKitBackendForPlatform`) and cover Android/Windows/Linux vs
+  iOS/macOS/web selection with tests.
+- Bump fork version to 2.3.0+28 (upstream base remains 2.2.0).
+
 ## Unreleased
 
 - Upgrade to Flutter 3.50.3 and Dart 3.14.3 and refresh project dependencies.
-- Android: play Apple Lossless (ALAC) `.m4a` files via media_kit (libmpv/FFmpeg).
-- Android fork: use app name "ClassiPod ALAC" and package `com.labalal.classipodalac`.
 
 ## 2.1.0
 ### New features
