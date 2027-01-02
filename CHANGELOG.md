@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.3.1-alac-preview.1
+
+Supersedes 2.3.0-alac-preview.1 (tagged but never GitHub-released).
+
+- Artwork fallback: when a song has no embedded cover, ClassiPod now
+  uses sidecar artwork next to the audio file — `cover`, `folder`,
+  `front`, or `album` with `.jpg`/`.jpeg`/`.png`/`.webp` (any case,
+  up to 10 MB) — stored in the same artwork cache as embedded art.
+- Bump fork version to 2.3.1+29.
+
 ## 2.3.0-alac-preview.1
 
 Fork preview release (`alac` branch, tag `alac-v2.3.0-preview.1`) on top
